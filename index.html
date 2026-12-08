@@ -2,7 +2,8 @@
 <html lang="lv">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ece6dd">
 <title>Jekaterina Efremova — interjera dizainere un keramikas meistarklases</title>
 <meta name="description" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +21,7 @@
   --sans:'Jost',system-ui,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:var(--sans);background:var(--linen);color:var(--navy);line-height:1.65;font-size:17px}
 body.locked{overflow:hidden}
 a{color:inherit}
@@ -139,6 +140,9 @@ blockquote footer{font:400 .9rem var(--sans);font-style:normal;margin-top:18px;c
 .links small{display:block;font:400 .8rem var(--sans);color:#6b6f80}
 footer.site{padding:28px 0;font-size:.85rem;color:#6b6f80}
 
+/* Нижняя кнопка «Связаться» (только телефон) */
+.dock{display:none}
+
 /* Окно «как связаться» */
 dialog{margin:auto;border:none;background:var(--paper);color:var(--navy);padding:40px;width:min(92vw,400px)}
 dialog::backdrop{background:rgba(27,34,54,.6)}
@@ -184,28 +188,40 @@ dialog .close{margin-top:24px;background:none;border:none;font:400 .9rem var(--s
 @media(max-width:900px){
   body{font-size:16px}
   header{position:static;background:var(--linen)}
-  .logo{font-size:1.4rem}
-  nav a{font-size:.85rem;padding:8px 0}
+  header .wrap{display:grid;grid-template-columns:1fr auto;grid-template-areas:"logo langs" "modes modes";align-items:center;gap:8px 12px;height:auto;padding-top:12px;padding-bottom:12px}
+  .hdr-right,.controls{display:contents}
+  .logo{grid-area:logo;font-size:1.4rem}
+  nav{display:none}
+  .controls .seg.langs{grid-area:langs;padding-left:0;border-left:none;gap:2px}
+  .langs button{padding:10px 8px;font-size:.9rem}
+  .modes{grid-area:modes;width:100%}
+  .modes button{flex:1;padding:10px 12px}
+  body{padding-bottom:76px}
+  body.locked{padding-bottom:0}
   .wrap{padding:0 20px}
   .hero{display:flex;flex-direction:column-reverse;align-items:stretch;min-height:0}
   .hero-photo{position:relative;inset:auto;width:100%;height:min(66svh,540px);background-position:62% top;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
   .hero-text{width:100%;padding:0 20px 40px;margin-top:-56px}
   .hero h1{font-size:2.4rem;margin-bottom:16px}
-  .hero p{font-size:1rem;margin-bottom:28px}
+  .hero p{font-size:1rem;margin-bottom:20px}
+  .hero .price{margin-bottom:14px}
   .hero .also{margin-top:18px}
   .btns{flex-direction:column;gap:12px}
   .btn{width:100%;text-align:center;padding:16px 20px}
   section{padding:64px 0}
   .about .wrap{grid-template-columns:1fr;gap:24px}
   h2{font-size:2rem;margin-bottom:32px}
-  .steps{grid-template-columns:1fr;gap:32px}
+  .steps{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .steps h3{font-size:1.3rem}
+  .steps p{font-size:.9rem}
+  .steps li::before{font-size:2rem;margin-bottom:8px}
   .rev-head{margin-bottom:28px}
   .rev-head h2{font-size:2rem}
   .arrow{width:46px;height:46px}
   .reviews{gap:24px}
   .reviews blockquote{flex:0 0 86%}
   blockquote{font-size:1.25rem}
-  .steps li{padding-top:18px}
+  .steps li{padding-top:16px}
   .cer-top{grid-template-columns:1fr;gap:32px}
   .cer-top p{margin-bottom:24px}
   .mosaic{gap:10px}
@@ -215,6 +231,11 @@ dialog .close{margin-top:24px;background:none;border:none;font:400 .9rem var(--s
   .cer-cols{grid-template-columns:1fr;gap:36px;margin-top:56px}
   .contact .wrap{grid-template-columns:1fr;gap:40px}
   .links a{font-size:1.35rem;padding:14px 0;overflow-wrap:anywhere}
+  .dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:22px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(236,230,221,0),rgba(236,230,221,.96) 45%);transition:opacity .2s ease}
+  .dock .btn{width:100%}
+  .dock.off{opacity:0;pointer-events:none}
+  body.locked .dock{display:none}
+  body[data-mode="ceramics"] .dock .btn{background:#3653b8;border-color:#3653b8;color:var(--paper)}
   dialog{padding:28px 24px}
   dialog a{padding:18px 0}
   .gate{padding:20px}
@@ -421,6 +442,10 @@ dialog .close{margin-top:24px;background:none;border:none;font:400 .9rem var(--s
 </main>
 
 <footer class="site"><div class="wrap" data-i18n="foot"></div></footer>
+
+<div class="dock off" id="dock">
+  <button type="button" class="btn btn-fill" data-open data-i18n="ctBtn"></button>
+</div>
 
 <dialog id="choose" aria-labelledby="choose-title">
   <h3 id="choose-title" data-i18n="dlgTitle"></h3>
@@ -681,12 +706,22 @@ function applyLang(l) {
   updArrows();
 }
 
+const dock = document.getElementById('dock');
+const contactsEl = document.getElementById('contacts');
+function updDock() {
+  const nearContacts = contactsEl.getBoundingClientRect().top < window.innerHeight - 40;
+  dock.classList.toggle('off', window.scrollY < 320 || nearContacts);
+}
+window.addEventListener('scroll', updDock, { passive: true });
+window.addEventListener('resize', updDock);
+
 function setMode(m) {
   body.dataset.mode = m;
   document.querySelectorAll('[data-mode-switch]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modeSwitch === m ? 'true' : 'false'));
   try { history.replaceState(null, '', '#' + m); } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'instant' });
   updArrows();
+  updDock();
 }
 
 function setGate(open) {
