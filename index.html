@@ -561,6 +561,24 @@ body:has(dialog[open]){overflow:hidden}
   .stp li::before{position:static;grid-row:1/3;width:40px;height:40px}
   .stp h3{margin:4px 0 6px}
 }
+
+/* ===== Телефон: форма как шторка снизу, с запасом под панели браузера ===== */
+@media(max-width:700px){
+  #book{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%;max-width:100%;margin:0;height:calc(var(--vvh,100dvh) - 76px);max-height:none;border-radius:26px 26px 0 0}
+  #book[open]{animation:bkUp .35s cubic-bezier(.2,.8,.2,1)}
+  #book::backdrop{background:rgba(14,22,70,.6)}
+  .bk-head{min-height:58px;padding:12px 64px 12px 20px;border-radius:26px 26px 0 0}
+  .bk-head h3{font-size:1.5rem}
+  .bk-body{padding:12px 20px 10px}
+  .bk-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+  .ticket{padding:30px 24px 40px}
+}
+
+/* ===== Карточки 01 / 02 / 03: номер сбоку от заголовка ===== */
+.ticket{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;align-content:start}
+.ticket .no{margin:0;font-size:2.8rem;line-height:1}
+.ticket h3{margin:0;align-self:center}
+.ticket .rule-list{grid-column:1/-1;margin-top:18px}
 </style>
 </head>
 <body data-mode="design">
@@ -1393,6 +1411,15 @@ document.getElementById('bk-plus').addEventListener('click',function(){step(1)})
 </script>
 <script>
 document.querySelectorAll('#book input').forEach(function(el){el.addEventListener('focus',function(){setTimeout(function(){try{el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)})});
+</script>
+<script>
+(function(){
+function vv(){var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--vvh',h+'px');}
+vv();window.addEventListener('resize',vv);
+if(window.visualViewport){window.visualViewport.addEventListener('resize',vv);}
+document.getElementById('book').addEventListener('click',function(){vv();});
+document.querySelectorAll('[data-book],[data-book-link],[data-open]').forEach(function(b){b.addEventListener('click',vv,true);});
+})();
 </script>
 </body>
 </html>
