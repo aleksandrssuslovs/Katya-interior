@@ -579,6 +579,50 @@ body:has(dialog[open]){overflow:hidden}
 .ticket .no{margin:0;font-size:2.8rem;line-height:1}
 .ticket h3{margin:0;align-self:center}
 .ticket .rule-list{grid-column:1/-1;margin-top:18px}
+
+/* ===== Телефон v8: всё компактнее, карточки листаются в бок ===== */
+@media(max-width:700px){
+  .tickets{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 20px;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tickets::-webkit-scrollbar{display:none}
+  .ticket{flex:0 0 84%;scroll-snap-align:start;padding:24px 20px 38px}
+  .ticket .no{font-size:2.2rem}
+  .ticket h3{font-size:1.3rem}
+  .ticket .rule-list li{font-size:.92rem;padding:9px 0}
+  /* форма */
+  .bk-head{min-height:46px;padding:8px 56px 8px 16px}
+  .bk-head h3{font-size:1.25rem}
+  .bk-x{width:34px;height:34px;top:6px;right:10px;font-size:1.1rem}
+  .bk-body{padding:8px 16px 6px}
+  #book .tabs2{padding:3px;margin-bottom:0}
+  #book .tabs2 button{padding:9px 4px;font-size:.82rem}
+  .bk-label{margin:12px 0 7px;font-size:.64rem;gap:8px}
+  .bk-label::before{width:18px;height:18px;font-size:.66rem}
+  .chip{min-height:36px;padding:7px 12px;font-size:.86rem}
+  .days{gap:6px;margin:0 -16px;padding:2px 16px 6px;scroll-padding:0 16px}
+  .days .chip{min-width:54px;padding:6px 4px 7px;border-radius:12px}
+  .days .chip small{font-size:.56rem}
+  .days .chip b{font-size:1.15rem}
+  .days .chip em{font-size:.6rem}
+  #bk-times{gap:6px}
+  #bk-times .chip{padding:8px 2px}
+  #bk-groups{display:flex;flex-wrap:wrap;gap:6px}
+  #bk-groups .chip{border-radius:999px;padding:8px 14px}
+  #book input{font-size:1rem;padding:7px 2px}
+  #book input[type="date"]{min-height:38px;font-size:1rem}
+  .bk-count{gap:10px}
+  .bk-count input{width:56px;font-size:1.05rem}
+  .bk-count button{width:36px;height:36px;font-size:1.15rem}
+  .bk-foot{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .bk-sum{margin:0 0 6px;padding:6px 10px;font-size:.82rem;border-radius:0 10px 10px 0}
+  .bk-need{margin:0 0 6px;font-size:.76rem}
+  .bk-actions{gap:6px}
+  .bk-actions .btn{min-height:42px;padding:9px 8px;font-size:.84rem;gap:6px}
+  .bk-actions .btn svg{width:16px;height:16px}
+  /* клавиатура открыта: прячем шапку и всё лишнее */
+  #book.kb .bk-head,#book.kb .tabs2,#book.kb .bk-sum{display:none}
+  #book.kb{height:var(--vvh,100dvh);border-radius:0}
+  #book.kb .bk-body{padding-top:14px}
+}
 </style>
 </head>
 <body data-mode="design">
@@ -812,7 +856,7 @@ body:has(dialog[open]){overflow:hidden}
   </section>
 </main>
 
-<footer class="site"><div class="wrap" data-i18n="foot"></div></footer>
+<footer class="site"><div class="wrap" data-i18n="foot"></div><div class="wrap" style="opacity:.5;font-size:.72rem;padding-top:6px">v8 · 08.12.2026 17:55</div></footer>
 
 <div class="dock off" id="dock">
   <button type="button" class="btn btn-fill" data-open data-i18n="ctBtn"></button>
@@ -1419,6 +1463,14 @@ vv();window.addEventListener('resize',vv);
 if(window.visualViewport){window.visualViewport.addEventListener('resize',vv);}
 document.getElementById('book').addEventListener('click',function(){vv();});
 document.querySelectorAll('[data-book],[data-book-link],[data-open]').forEach(function(b){b.addEventListener('click',vv,true);});
+})();
+</script>
+<script>
+(function(){
+var d=document.getElementById('book'),t;
+d.addEventListener('focusin',function(e){if(e.target.matches('input')){clearTimeout(t);d.classList.add('kb');setTimeout(function(){try{e.target.scrollIntoView({block:'center'})}catch(_){}},120);}});
+d.addEventListener('focusout',function(){t=setTimeout(function(){if(!d.contains(document.activeElement)||!document.activeElement.matches('input'))d.classList.remove('kb');},150);});
+d.addEventListener('close',function(){d.classList.remove('kb')});
 })();
 </script>
 </body>
