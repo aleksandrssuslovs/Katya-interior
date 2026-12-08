@@ -623,6 +623,18 @@ body:has(dialog[open]){overflow:hidden}
   #book.kb{height:var(--vvh,100dvh);border-radius:0}
   #book.kb .bk-body{padding-top:14px}
 }
+
+.bk-done{position:absolute;inset:0;z-index:5;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 28px}
+.bk-done[hidden]{display:none}
+.bk-done .ok{width:84px;height:84px;border-radius:50%;background:var(--bk);color:var(--cream);display:grid;place-items:center;margin-bottom:22px;animation:okpop .5s cubic-bezier(.2,1.4,.4,1)}
+.bk-done .ok svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes okpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.bk-done h4{font:500 2rem/1.1 var(--serif);color:var(--bk);margin-bottom:10px}
+.bk-done p{max-width:22em;color:#4a4339;margin-bottom:24px}
+.bk-done .btn{min-width:200px}
+.bk-done .alt{margin-top:14px;font-size:.88rem;color:var(--mocha);text-decoration:underline;background:none;border:none;cursor:pointer}
+.bk-err{color:#b3261e;font-size:.82rem;margin:0 0 8px;font-weight:500}
+#bk-wa.sending{opacity:.7;pointer-events:none}
 </style>
 </head>
 <body data-mode="design">
@@ -856,7 +868,7 @@ body:has(dialog[open]){overflow:hidden}
   </section>
 </main>
 
-<footer class="site"><div class="wrap" data-i18n="foot"></div><div class="wrap" style="opacity:.5;font-size:.72rem;padding-top:6px">v8 · 08.12.2026 17:55</div></footer>
+<footer class="site"><div class="wrap" data-i18n="foot"></div><div class="wrap" style="opacity:.5;font-size:.72rem;padding-top:6px">v9 · 08.12.2026 18:10</div></footer>
 
 <div class="dock off" id="dock">
   <button type="button" class="btn btn-fill" data-open data-i18n="ctBtn"></button>
@@ -925,11 +937,19 @@ body:has(dialog[open]){overflow:hidden}
     <div style="height:14px"></div>
   </div>
 
+  <div class="bk-done" id="bk-done" hidden>
+    <div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h4 data-i18n="bkDoneT"></h4>
+    <p data-i18n="bkDoneP"></p>
+    <button type="button" class="btn btn-fill" id="bk-done-close" data-i18n="dlgClose"></button>
+    <button type="button" class="alt" id="bk-done-wa" data-i18n="bkDoneWa"></button>
+  </div>
   <div class="bk-foot">
     <div class="bk-sum" id="bk-sum" hidden></div>
     <p class="bk-need" id="bk-need" hidden></p>
+    <p class="bk-err" id="bk-err" hidden></p>
     <div class="bk-actions">
-      <button type="button" class="btn btn-fill" id="bk-wa" disabled><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span data-i18n="bkWa"></span></button>
+      <button type="button" class="btn btn-fill" id="bk-wa" disabled><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span data-i18n="bkSend"></span></button>
       <button type="button" class="btn btn-line" id="bk-mail" disabled><span data-i18n="bkMail"></span></button>
     </div>
     <p class="bk-hint" data-i18n="bkHint"></p>
@@ -1156,6 +1176,7 @@ const track = document.getElementById('reviews-track');
 const prev = document.getElementById('prev'), next = document.getElementById('next'), arrows = document.getElementById('arrows');
 Object.assign(T.lv,{"f1": "gadi keramikā", "f2": "dalībnieku grupām", "f3": "un Jūrmala", "fEyebrow": "Meistarklases", "fH2": "Kā mēs strādājam", "cImg5": "Keramiķe tur rokās lielu māla trauku", "cImg6": "Keramikas šķīvis ar marmora rakstu un zīmogu materia", "cImg7": "Bērni veido no māla", "cImg8": "Jekaterina ar saviem darbiem", "wEyebrow": "Darbi", "wH2": "Rokām radīts", "wSub": "Katrs darbs ir unikāls — māls, glazūra un uguns katru reizi dod citu rezultātu.", "wA1": "Šķīvis ar zilu rakstu", "wA2": "Marmorēts šķīvis", "wA3": "Vāze ar sniegpulksteņiem", "wA4": "Veidojam no māla", "wA5": "Eglītes rotājumi", "wA6": "Zīmogs materia", "sEyebrow": "Kā tas notiek", "sH2": "Trīs soļi līdz jūsu darbam", "st1h": "Izvēlieties formātu", "st1p": "Meistarklase, pulciņš vai nodarbība skolai — pastāstiet, kas jums der.", "st2h": "Pieteikties", "st2p": "Uzrakstiet WhatsApp vai e-pastā, vai izmantojiet pieteikuma formu — vienosimies par laiku.", "st3h": "Nāciet un radiet", "st3p": "Mālu, materiālus un instrumentus nodrošinu es. Jums atliek tikai radīt."});Object.assign(T.ru,{"f1": "лет в керамике", "f2": "участников в группе", "f3": "и Юрмала", "fEyebrow": "Мастер-классы", "fH2": "Как мы работаем", "cImg5": "Керамистка держит в руках большой глиняный сосуд", "cImg6": "Керамическая тарелка с мраморным узором и клеймом materia", "cImg7": "Дети лепят из глины", "cImg8": "Екатерина со своими работами", "wEyebrow": "Работы", "wH2": "Сделано руками", "wSub": "Каждая работа уникальна: глина, глазурь и огонь каждый раз дают новый результат.", "wA1": "Блюдо с синим рисунком", "wA2": "Мраморная тарелка", "wA3": "Ваза с подснежниками", "wA4": "Лепим из глины", "wA5": "Ёлочные украшения", "wA6": "Клеймо materia", "sEyebrow": "Как это проходит", "sH2": "Три шага до вашей работы", "st1h": "Выберите формат", "st1p": "Мастер-класс, кружок или занятие для школы — расскажите, что вам подходит.", "st2h": "Запишитесь", "st2p": "Напишите в WhatsApp или на почту, либо через форму записи — договоримся о времени.", "st3h": "Приходите и творите", "st3p": "Глину, материалы и инструменты обеспечиваю я. Вам остаётся только творить."});Object.assign(T.en,{"f1": "years in ceramics", "f2": "people per group", "f3": "& Jūrmala", "fEyebrow": "Workshops", "fH2": "How we work", "cImg5": "A ceramicist holding a large clay vessel", "cImg6": "Ceramic plate with a marbled pattern and the materia stamp", "cImg7": "Children working with clay", "cImg8": "Jekaterina with her pieces", "wEyebrow": "Works", "wH2": "Made by hand", "wSub": "Every piece is unique: clay, glaze and fire give a new result every time.", "wA1": "Platter with a blue pattern", "wA2": "Marbled plate", "wA3": "Vase with snowdrops", "wA4": "Shaping the clay", "wA5": "Tree ornaments", "wA6": "The materia stamp", "sEyebrow": "How it works", "sH2": "Three steps to your piece", "st1h": "Choose a format", "st1p": "A workshop, a club or a school session — tell me what suits you.", "st2h": "Book", "st2p": "Message me on WhatsApp or by email, or use the booking form — we will agree on a time.", "st3h": "Come and create", "st3p": "I provide the clay, materials and tools. All you have to do is create."});
 Object.assign(T.lv,{"bkNeedTime": "Izvēlieties dienu un laiku, tad ierakstiet vārdu.", "bkNeedName": "Ierakstiet savu vārdu, lai varētu nosūtīt."});Object.assign(T.ru,{"bkNeedTime": "Выберите день и время, затем впишите имя.", "bkNeedName": "Впишите своё имя, чтобы отправить."});Object.assign(T.en,{"bkNeedTime": "Pick a day and time, then add your name.", "bkNeedName": "Add your name so you can send it."});
+Object.assign(T.lv,{"bkSend": "Nosūtīt pieteikumu", "bkDoneT": "Paldies!", "bkDoneP": "Pieteikums nosūtīts. Jekaterina drīzumā sazināsies ar jums un apstiprinās laiku.", "bkDoneWa": "Vai uzrakstīt WhatsApp", "bkErr": "Neizdevās nosūtīt. Pamēģiniet vēlreiz vai uzrakstiet e-pastā."});Object.assign(T.ru,{"bkSend": "Отправить заявку", "bkDoneT": "Спасибо!", "bkDoneP": "Заявка отправлена. Екатерина скоро свяжется с вами и подтвердит время.", "bkDoneWa": "Или написать в WhatsApp", "bkErr": "Не удалось отправить. Попробуйте ещё раз или напишите на почту."});Object.assign(T.en,{"bkSend": "Send request", "bkDoneT": "Thank you!", "bkDoneP": "Your request has been sent. Jekaterina will contact you soon to confirm the time.", "bkDoneWa": "Or message on WhatsApp", "bkErr": "Could not send. Please try again or email instead."});
 let lang = 'lv';
 try { const saved = localStorage.getItem('lang'); if (saved && T[saved]) lang = saved; } catch (e) {}
 
@@ -1383,6 +1404,7 @@ function openBook(type, group) {
   bk.type = type || (body.dataset.mode === 'ceramics' ? 'ceramics' : 'design');
   if (group) bk.group = group;
   bk.date = null; bk.time = null; bk.session = null;
+  document.getElementById('bk-done').hidden = true; document.getElementById('bk-err').hidden = true;
   if (dlg.open) dlg.close();
   renderBook();
   if (!bkDlg.open) { bkDlg.showModal(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
@@ -1391,10 +1413,39 @@ document.querySelectorAll('[data-book]').forEach(b => b.addEventListener('click'
 document.querySelectorAll('[data-book-link]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); openBook(); }));
 document.querySelectorAll('[data-bk-type]').forEach(b => b.addEventListener('click', () => { bk.type = b.dataset.bkType; renderBook(); }));
 ['bk-name','bk-note','bk-count','bk-date'].forEach(id => document.getElementById(id).addEventListener('input', updBook));
-document.getElementById('bk-wa').addEventListener('click', () => {
+/* ====== ОТПРАВКА ЗАЯВКИ ======
+   Чтобы заявка уходила сама (без перехода в WhatsApp), заполните ключи:
+   web3formsKey — ключ с web3forms.com (заявка приходит на почту Кати),
+   callmebot    — { phone:'37129903139', key:'ВАШ_КЛЮЧ' } (заявка приходит в WhatsApp, см. callmebot.com).
+   Пока ключей нет, кнопка открывает WhatsApp с готовым текстом. */
+const SEND = { web3formsKey: '', callmebot: { phone: '', key: '' } };
+function openWa(msg) { window.open('https://wa.me/37129903139?text=' + encodeURIComponent(msg), '_blank', 'noopener'); }
+async function submitBooking() {
   const r = bookText(); if (!r.ok) return;
-  window.open('https://wa.me/37129903139?text=' + encodeURIComponent(r.msg), '_blank', 'noopener');
-});
+  const btn = document.getElementById('bk-wa'), err = document.getElementById('bk-err');
+  err.hidden = true;
+  const jobs = [];
+  if (SEND.web3formsKey) {
+    jobs.push(fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: SEND.web3formsKey, subject: T[lang].bkSubject, from_name: document.getElementById('bk-name').value.trim(), message: r.msg }) })
+      .then(x => x.json()).then(j => { if (!j.success) throw new Error('mail'); }));
+  }
+  if (SEND.callmebot.key) {
+    jobs.push(fetch('https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(SEND.callmebot.phone) + '&text=' + encodeURIComponent(r.msg) + '&apikey=' + encodeURIComponent(SEND.callmebot.key), { mode: 'no-cors' }));
+  }
+  if (!jobs.length) { openWa(r.msg); return; }
+  btn.classList.add('sending');
+  try {
+    await Promise.any(jobs);
+    document.getElementById('bk-done').hidden = false;
+    bkDlg.dataset.lastMsg = r.msg;
+  } catch (e) {
+    err.textContent = T[lang].bkErr; err.hidden = false;
+  } finally { btn.classList.remove('sending'); }
+}
+document.getElementById('bk-wa').addEventListener('click', submitBooking);
+document.getElementById('bk-done-close').addEventListener('click', () => bkDlg.close());
+document.getElementById('bk-done-wa').addEventListener('click', () => openWa(bkDlg.dataset.lastMsg || ''));
 document.getElementById('bk-mail').addEventListener('click', () => {
   const r = bookText(); if (!r.ok) return;
   location.href = 'mailto:mirgalak@gmail.com?subject=' + encodeURIComponent(T[lang].bkSubject) + '&body=' + encodeURIComponent(r.msg);
